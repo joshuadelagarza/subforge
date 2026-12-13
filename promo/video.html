@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>SUBFORGE promo composition</title>
+<script>if (location.search.includes("v=1")) document.documentElement.classList.add("v");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Space+Grotesk:wght@500&display=swap">
 <style>
 html,body{margin:0;width:1920px;height:1080px;background:#000;overflow:hidden}
@@ -23,6 +24,11 @@ html,body{margin:0;width:1920px;height:1080px;background:#000;overflow:hidden}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%);pointer-events:none}
 #grain{position:absolute;inset:0;width:1920px;height:1080px;opacity:.07;mix-blend-mode:overlay;image-rendering:pixelated}
 #flash{position:absolute;inset:0;background:#fff;opacity:0}
+html.v,html.v body{width:1080px;height:1920px}
+html.v #gl,html.v #grain{width:1080px;height:1920px}
+html.v #txt{font-size:62px;padding:0 80px;top:46%}
+html.v #logo{font-size:112px;letter-spacing:.03em}
+html.v #end b{font-size:100px}html.v #end span{font-size:44px}html.v #end small{font-size:32px}
 </style></head>
 <body>
 <div id="stage">
@@ -43,6 +49,8 @@ html,body{margin:0;width:1920px;height:1080px;background:#000;overflow:hidden}
 <script>
 {
 const S = SCORE, T = S.T, FPS = 30;
+const V = document.documentElement.classList.contains("v"), CW = V ? 1080 : 1920, CH = V ? 1920 : 1080, GW = CW / 2, GH = CH / 2;
+document.getElementById("gl").width = GW; document.getElementById("gl").height = GH; document.getElementById("c2").width = CW; document.getElementById("c2").height = CH;
 const C = { hot: [1, .29, .23], org: [1, .55, .12], yel: [1, .82, .35], cy: [.33, .78, 1], pk: [1, .42, .69], vi: [.52, .34, 1], lime: [.85, .91, .29], teal: [.18, .84, .72], red: [.45, .03, .02], deep: [.12, .02, .06] };
 let ENV = { bass: [], full: [] };
 const TBL = SF.buildTables();
@@ -133,7 +141,7 @@ mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 `;
 const FS = {
   orb: HEAD + `void main(){
- vec2 uv=(gl_FragCoord.xy-.5*R)/R.y; uv=(uv-O)/Z;
+ vec2 uv=(gl_FragCoord.xy-.5*R)/min(R.x,R.y); uv=(uv-O)/Z;
  float rr=length(uv), ang=atan(uv.y,uv.x);
  vec2 cs=vec2(cos(ang),sin(ang));
  float rad=.42*(1.+.04*sin(ang*3.+T*.8+SEED)+.07*(n3(vec3(cs*1.3+SEED,T*.5))-.5)+.05*P+.03*K);
@@ -157,7 +165,7 @@ const FS = {
  gl_FragColor=vec4(col*DIM,1.);
 }`,
   molten: HEAD + `void main(){
- vec2 p=(gl_FragCoord.xy-.5*R)/R.y; p=(p-O)/Z*1.6;
+ vec2 p=(gl_FragCoord.xy-.5*R)/min(R.x,R.y); p=(p-O)/Z*1.6;
  float t=T*.22;
  vec2 q=vec2(fbm2(p+SEED+t*.3),fbm2(p+vec2(5.2,1.3)-t*.2));
  vec2 r=vec2(fbm2(p+3.2*q+vec2(1.7,9.2)+t*.7),fbm2(p+3.2*q+vec2(8.3,2.8)-t*.5));
@@ -169,7 +177,7 @@ const FS = {
  gl_FragColor=vec4(col*DIM,1.);
 }`,
   ripple: HEAD + `void main(){
- vec2 p=(gl_FragCoord.xy-.5*R)/R.y; p=(p-O)/Z;
+ vec2 p=(gl_FragCoord.xy-.5*R)/min(R.x,R.y); p=(p-O)/Z;
  float r=length(p), a=atan(p.y,p.x);
  float w=(n3(vec3(cos(a)*1.5+SEED,sin(a)*1.5,T*.6))-.5)*.05;
  float rings=sin((r+w)*46.-T*7.-K*6.);
@@ -193,8 +201,8 @@ const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(
 function drawGL(type, U) {
   const { pr, u } = PROG[type]; gl.useProgram(pr);
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  gl.viewport(0, 0, 960, 540);
-  gl.uniform2f(u.R, 960, 540);
+  gl.viewport(0, 0, GW, GH);
+  gl.uniform2f(u.R, GW, GH);
   for (const k of ['T', 'P', 'K', 'A', 'Z', 'SEED', 'DIM']) gl.uniform1f(u[k], U[k]);
   gl.uniform3fv(u.C1, U.C1); gl.uniform3fv(u.C2, U.C2); gl.uniform3fv(u.C3, U.C3); gl.uniform2fv(u.O, U.O);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -204,7 +212,7 @@ function drawGL(type, U) {
 const c2 = document.getElementById('c2'), g2 = c2.getContext('2d');
 const rgb = (c, a) => `rgba(${c.map(v => Math.round(Math.min(1, v) * 255)).join(',')},${a})`;
 function drawTerrain(s, lt, P, K, dim) {
-  const W = 1920, H = 1080, tab = TBL[s.tab], L = 30;
+  const W = CW, H = CH, tab = TBL[s.tab], L = 30;
   g2.globalCompositeOperation = 'source-over';
   const bg = g2.createRadialGradient(W / 2, H * .62, 50, W / 2, H * .62, W * .7);
   bg.addColorStop(0, rgb(s.c2.map(v => v * .22), 1)); bg.addColorStop(1, '#000');
@@ -212,7 +220,7 @@ function drawTerrain(s, lt, P, K, dim) {
   g2.globalCompositeOperation = 'lighter'; g2.lineJoin = 'round';
   for (let i = L - 1; i >= 0; i--) {
     const d = i / (L - 1), pos = ((d * .9 + lt * s.speed * .25) % 1) * (SF.FR - 1), f0 = Math.min(SF.FR - 2, Math.floor(pos)), ff = pos - f0;
-    const sc = 1 - d * .62, cx = W / 2, by = H * .78 - d * H * .5, ww = W * 1.05 * sc, amp = H * .12 * sc * (1 + P * .6 + K * .4);
+    const sc = 1 - d * .62, cx = W / 2, by = H * .78 - d * H * .5, ww = W * (V ? 1.8 : 1.05) * sc, amp = H * (V ? .08 : .12) * sc * (1 + P * .6 + K * .4);
     const col = s.c1.map((v, k) => v * (1 - d) + s.c2[k] * d), a = (1 - d * .75) * dim;
     g2.beginPath();
     for (let x = 0; x <= 260; x++) {
@@ -261,16 +269,16 @@ window.renderFrame = async function (t) {
     if (s.type === 'ripple') A = s.whiteout ? Math.pow(u, 3) : 0;
     let Tt = t * (s.type === 'molten' ? 1 : 1) + (s.seed || 0);
     if (s.wob) A += P * .3;
-    drawGL(s.type, { T: Tt, P, K, A, Z: lerp(s.z0 ?? 1, s.z1 ?? s.z0 ?? 1, e), SEED: s.seed || 0, DIM: dim * (s.dim ? (.25 + .75 * u) : 1), C1: s.c1, C2: s.c2, C3: s.c3 || C.yel, O: [lerp(o0[0], o1[0], e), lerp(o0[1], o1[1], e)] });
+    drawGL(s.type, { T: Tt, P, K, A, Z: lerp(s.z0 ?? 1, s.z1 ?? s.z0 ?? 1, e), SEED: s.seed || 0, DIM: dim * (s.dim ? (.25 + .75 * u) : 1), C1: s.c1, C2: s.c2, C3: s.c3 || C.yel, O: [lerp(o0[0], o1[0], e) * (V ? .6 : 1), lerp(o0[1], o1[1], e)] });
   } else if (s.type === 'terrain') drawTerrain(s, lt, P, K, dim);
   else if (s.type === 'ui') {
     const fr = Math.min(NFR[s.clip] - 1, Math.floor((s.f0 || 0) + lt * FPS * (s.rate || 1)));
     const src = `build/ui/${s.clip}/${pad(fr)}.jpg`;
     await Promise.all([loadImg(imB, src), loadImg(imS, src)]);
-    const w = s.w, h = w * imS.naturalHeight / imS.naturalWidth, e = ease(u), a = s.from, b = s.to;
+    const w = s.w * (V ? .85 : 1), h = w * imS.naturalHeight / imS.naturalWidth, e = ease(u), a = s.from, b = s.to;
     for (const im of [imB, imS]) { im.style.width = w + 'px'; im.style.height = h + 'px'; }
     cam.style.width = w + 'px'; cam.style.height = h + 'px';
-    cam.style.transform = `translate(-50%,-50%) translate(${lerp(a.x, b.x, e)}px,${lerp(a.y, b.y, e)}px) rotateX(${lerp(a.rx, b.rx, e)}deg) rotateY(${lerp(a.ry, b.ry, e)}deg) rotateZ(${lerp(a.rz, b.rz, e)}deg) scale(${lerp(a.s, b.s, e)})`;
+    cam.style.transform = `translate(-50%,-50%) translate(${lerp(a.x, b.x, e) * (V ? .55 : 1)}px,${lerp(a.y, b.y, e)}px) rotateX(${lerp(a.rx, b.rx, e)}deg) rotateY(${lerp(a.ry, b.ry, e)}deg) rotateZ(${lerp(a.rz, b.rz, e)}deg) scale(${lerp(a.s, b.s, e)})`;
     imS.style.setProperty('--fx', s.fx); imS.style.setProperty('--fy', s.fy);
     const tn = s.tint || C.hot;
     uiEl.style.background = `radial-gradient(ellipse 80% 70% at 50% 45%, ${rgb(tn.map(v => v * .28), 1)}, #050506 75%)`;
@@ -279,7 +287,7 @@ window.renderFrame = async function (t) {
     await loadImg(phImg, `build/ui/phone/${pad(fr)}.jpg`);
     const e = ease(u);
     stage.style.background = `radial-gradient(ellipse 70% 80% at 50% 50%, #5a0d08 0%, #1a0403 55%, #000 100%)`;
-    phone.style.transform = `translate(-50%,-50%) perspective(1800px) rotateY(${lerp(-16, 10, e)}deg) rotateX(${lerp(6, 2, e)}deg) scale(${lerp(1.0, 1.1, e)})`;
+    phone.style.transform = `translate(-50%,-50%) perspective(1800px) rotateY(${lerp(-16, 10, e)}deg) rotateX(${lerp(6, 2, e)}deg) scale(${lerp(1.0, 1.1, e) * (V ? 1.55 : 1)})`;
   }
   if (s.type !== 'phone') stage.style.background = '#000';
   // logo

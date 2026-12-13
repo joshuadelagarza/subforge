@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>SUBFORGE bass designer</title>
+<meta name="claude:search" content="SUBFORGE is a pocket wavetable bass synthesizer for dubstep, riddim, neuro and tearout sound design, in the spirit of Serum but simplified for touch. You pick from 100 factory basses (reese, growl, formant, yoi, wobble, riddim, sub, neuro, screech, pluck), drag an XY pad to morph and filter, switch wobble rates, and play a keyboard with a built-in half-time beat. Dark hardware-style interface whose accent colour follows each bass category.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SUBFORGE">
+<meta name="theme-color" content="#0d0e11">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d0e11;--pn:#16181d;--p2:#1d2026;--ln:#2a2d35;--ink:#efece5;--dim:#9a9ea8;--acc:#ff4b3a;--on:#111}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.35 'Space Grotesk',system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:780px;margin:0 auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px 6px}
+.logo{font:800 15px/1 Unbounded,system-ui;letter-spacing:.02em;color:var(--acc);padding-right:2px}
+.ib{width:40px;height:40px;flex:none;border:0;border-radius:12px;background:var(--pn);display:grid;place-items:center;color:var(--ink)}
+.ib svg{width:20px;height:20px}
+.ib:active{transform:scale(.94)}
+#pname{flex:1;height:44px;border:0;border-radius:12px;background:var(--pn);text-align:left;padding:0 12px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+#pname b{font:600 15px/1.15 Unbounded,system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pname span{font-size:13px;color:var(--acc)}
+nav{display:flex;gap:4px;padding:2px 10px 8px}
+nav button{flex:1;height:36px;border:0;border-radius:10px;background:transparent;color:var(--dim);font-weight:500}
+nav button.on{background:var(--pn);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+section{display:none}section.on{display:block}
+.card{background:var(--pn);border-radius:16px;padding:12px;margin:0 10px 10px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px}
+.ch h3{margin:0;font:600 14px/1.2 Unbounded,system-ui}
+.row{display:flex;flex-wrap:wrap;gap:4px 2px;justify-content:space-around}
+.lbl{font-size:13px;color:var(--dim);margin:8px 2px 6px}
+.knob{display:flex;flex-direction:column;align-items:center;width:66px;padding:2px 0;touch-action:none;cursor:ns-resize;border-radius:10px}
+.knob svg{width:48px;height:48px;overflow:visible}
+.knob circle{fill:none;stroke-width:5;stroke-linecap:round}
+.knob .t{stroke:var(--ln)}.knob .v{stroke:var(--acc);transition:stroke-dasharray .04s}
+.knob .c{fill:var(--p2);stroke:none}
+.knob .d{stroke:var(--ink);stroke-width:2.5}
+.knob b{font-weight:500;font-size:13px;color:var(--dim);white-space:nowrap}
+.knob i{font-style:normal;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.knob.drag{background:var(--p2)}
+.seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;min-height:38px;padding:0 13px;border-radius:19px;background:var(--p2);border:1px solid var(--ln);white-space:nowrap}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+.tog{min-width:54px;height:32px;border-radius:16px;border:1px solid var(--ln);background:var(--p2);font-size:13px;padding:0 12px}
+.tog.on{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+section#play.on{display:flex;flex-direction:column;gap:8px;min-height:100%;padding:0 10px}
+.scopew{background:var(--pn);border-radius:14px;padding:6px}
+#scope{display:block;width:100%;height:58px;border-radius:10px;background:#08090b}
+.wr{display:flex;gap:6px;align-items:center}.wr .seg{flex:1}
+.mac{background:var(--pn);border-radius:14px;padding:4px 0}
+.num.wide{min-width:96px;flex:1}
+#xy{position:relative;flex:1 1 auto;min-height:170px;border-radius:18px;background:#08090b;touch-action:none;overflow:hidden;border:1px solid var(--ln)}
+#xy canvas{position:absolute;inset:0;width:100%;height:100%}
+#xy .ax{position:absolute;font-size:13px;color:var(--dim);pointer-events:none}
+#xy .ax.x{bottom:8px;right:12px}#xy .ax.y{top:10px;left:12px}
+#xy .hint{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px;pointer-events:none;transition:opacity .4s}
+.trans{display:flex;align-items:center;gap:6px}
+.trans .tog{height:40px}
+#pbtn{width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:var(--on);display:grid;place-items:center;flex:none}
+#pbtn svg{width:22px;height:22px}
+.num{height:40px;min-width:62px;border-radius:12px;background:var(--p2);border:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;cursor:ns-resize;padding:0 8px}
+.num b{font-size:16px;font-variant-numeric:tabular-nums;line-height:1}.num small{font-size:13px;color:var(--dim);line-height:1.1}
+.steps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;margin-top:6px}
+.steps i{height:6px;border-radius:3px;background:var(--ln)}
+.steps i.n{background:color-mix(in srgb,var(--acc) 45%,var(--ln))}
+.steps i.on{background:var(--acc)}
+select{height:40px;border-radius:10px;background:var(--p2);border:1px solid var(--ln);padding:0 8px;font-size:16px;max-width:100%}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 66px;gap:8px;align-items:center;margin-bottom:6px}
+canvas.wt{display:block;width:100%;height:110px;border-radius:12px;background:#08090b;margin-bottom:8px}
+footer{background:var(--pn);padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
+.kbar{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.kbar .sp{flex:1}
+.kbar .oct{font-size:13px;color:var(--dim);min-width:44px;text-align:center}
+.kbar .ib{width:36px;height:32px;border-radius:10px;background:var(--p2)}
+#kb{position:relative;height:128px;display:flex;touch-action:none;border-radius:10px;overflow:hidden}
+#kb .w{flex:1;background:#e9e6df;border-right:1px solid #c4c0b7;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font-size:13px;color:#6e6a62}
+#kb .w:last-child{border-right:0}
+#kb .bk{position:absolute;top:0;height:60%;background:#141519;border-radius:0 0 6px 6px;z-index:2;border:1px solid #000}
+#kb .on{background:var(--acc)!important;color:var(--on)}
+#kb .bk.on{box-shadow:0 0 0 1px var(--acc)}
+.ov{position:fixed;inset:0;background:rgba(5,6,8,.72);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{width:100%;max-width:780px;height:88dvh;background:var(--bg);border-radius:22px 22px 0 0;display:flex;flex-direction:column;padding:14px 12px env(safe-area-inset-bottom);border-top:1px solid var(--ln);animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet h2{margin:0;font:800 20px/1.1 Unbounded,system-ui}
+.srch{width:100%;height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--pn);padding:0 12px;font-size:16px;margin:10px 0 8px}
+#plist{flex:1;overflow-y:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+.pi{display:flex;align-items:center;gap:10px;padding:0 6px 0 12px;min-height:50px;border-radius:12px;width:100%;border:0;background:transparent;text-align:left}
+.pi.on{background:var(--pn)}
+.pi .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.pi .nm{flex:1;font-weight:500}
+.pi .ct{font-size:13px;color:var(--dim)}
+.pi .st{width:40px;height:40px;display:grid;place-items:center;color:var(--dim)}
+.pi .st.on{color:#ffcf3a}
+.pi .st svg{width:18px;height:18px}
+.save{display:flex;gap:8px;padding:10px 0}
+.save input{flex:1;height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--pn);padding:0 12px;font-size:16px}
+.save button{height:44px;border-radius:12px;border:0;background:var(--acc);color:var(--on);font-weight:600;padding:0 16px}
+#start{position:fixed;inset:0;z-index:30;background:radial-gradient(120% 80% at 50% 35%,#2a0f0c 0%,var(--bg) 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:18px}
+#start h1{margin:0;font:800 clamp(34px,11vw,56px)/1 Unbounded,system-ui;color:var(--acc)}
+#start p{margin:0;color:var(--dim);max-width:34ch;font-size:15px}
+#go{width:132px;height:132px;border-radius:50%;border:0;background:var(--acc);color:var(--on);font:800 16px Unbounded,system-ui;box-shadow:0 0 0 12px color-mix(in srgb,var(--acc) 18%,transparent),0 0 0 26px color-mix(in srgb,var(--acc) 8%,transparent);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 16px color-mix(in srgb,var(--acc) 22%,transparent),0 0 0 34px color-mix(in srgb,var(--acc) 6%,transparent)}}
+#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#111;padding:8px 14px;border-radius:20px;font-size:14px;font-weight:500;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media(max-height:720px){#kb{height:104px}.kbar{margin-bottom:6px}#xy{min-height:120px}}
+@media(min-width:700px) and (min-height:800px){#kb{height:150px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="logo">SF</span>
+    <button class="ib" id="prev" aria-label="Previous preset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="pname" aria-label="Browse presets"><b>Classic Reese</b><span>Reese</span></button>
+    <button class="ib" id="next" aria-label="Next preset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="ib" id="mut" aria-label="Mutate sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.4" fill="currentColor"/><circle cx="15" cy="15" r="1.4" fill="currentColor"/><circle cx="15" cy="9" r="1.4" fill="currentColor"/><circle cx="9" cy="15" r="1.4" fill="currentColor"/></svg></button>
+    <button class="ib" id="undo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H4v5"/><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8"/></svg></button>
+  </header>
+  <nav id="tabs">
+    <button data-t="play" class="on">Play</button><button data-t="osc">Osc</button><button data-t="flt">Filter</button><button data-t="mod">Mod</button><button data-t="fx">FX</button>
+  </nav>
+  <main>
+    <section id="play" class="on">
+      <div class="trans">
+        <button id="pbtn" aria-label="Play loop"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button>
+        <div class="num" id="bpm" title="Drag up or down"><b>140</b><small>BPM</small></div>
+        <button class="num" id="key"><b>F</b><small>Key</small></button>
+        <button class="tog on" id="beat">Beat</button>
+        <button class="num wide" id="riff"><b>Halftime</b><small>Riff</small></button>
+      </div>
+      <div class="scopew"><canvas id="scope"></canvas><div class="steps" id="steps"></div></div>
+      <div id="xy"><canvas></canvas><span class="ax y">Tone</span><span class="ax x">Morph</span><span class="hint">Touch and drag to play</span></div>
+      <div class="wr"><div class="seg" id="wrate"></div><button class="tog" id="rtg">Retrig</button></div>
+      <div class="row mac" id="macros"></div>
+    </section>
+    <section id="osc"></section>
+    <section id="flt"></section>
+    <section id="mod"></section>
+    <section id="fx"></section>
+  </main>
+  <footer>
+    <div class="kbar">
+      <button class="ib" id="odn" aria-label="Octave down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+      <span class="oct" id="oct">C1</span>
+      <button class="ib" id="oup" aria-label="Octave up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>
+      <span class="sp"></span>
+      <button class="tog" id="hold">Hold</button>
+      <button class="tog" id="poly">Mono</button>
+    </div>
+    <div id="kb"></div>
+  </footer>
+</div>
+
+<div class="ov" id="pov">
+  <div class="sheet">
+    <div class="ch"><h2>Presets</h2><button class="ib" id="pclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <input class="srch" id="psearch" placeholder="Search 100 basses" autocomplete="off">
+    <div class="seg" id="pcats"></div>
+    <div id="plist"></div>
+    <form class="save" id="psave"><input id="pnew" placeholder="Name your sound" maxlength="32" autocomplete="off"><button>Save</button></form>
+  </div>
+</div>
+
+<div id="start">
+  <h1>SUBFORGE</h1>
+  <p>100 dubstep basses. Drag, morph, wobble.</p>
+  <button id="go">START</button>
+  <p>Use headphones or a speaker for the low end. If you hear nothing, flip off your iPhone's silent switch.</p>
+</div>
+<div id="toast"></div>
+
+<script src="engine.js"></script>
+<script src="presets.js"></script>
+<script src="app.js"></script>
+<script>
+// Offline support when hosted on its own site (skipped inside frames, where it isn't allowed)
+if ('serviceWorker' in navigator && window.top === window && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

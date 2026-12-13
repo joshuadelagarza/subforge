@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>SUBFORGE promo composition</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Space+Grotesk:wght@500&display=swap">
+<style>
+html,body{margin:0;width:1920px;height:1080px;background:#000;overflow:hidden}
+#stage{position:absolute;inset:0;overflow:hidden;background:#000}
+#gl{position:absolute;inset:0;width:1920px;height:1080px}
+#c2{position:absolute;inset:0}
+#ui{position:absolute;inset:0;perspective:1700px;overflow:hidden;display:none}
+#ui .cam{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+#ui img{position:absolute;left:0;top:0;display:block;border-radius:28px}
+#ui .blur{filter:blur(10px) brightness(.75)}
+#ui .sharp{-webkit-mask-image:radial-gradient(ellipse 34% 30% at var(--fx) var(--fy),#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 34% 30% at var(--fx) var(--fy),#000 45%,transparent 100%)}
+#phone{position:absolute;left:50%;top:50%;display:none;transform-style:preserve-3d}
+#phone .body{width:430px;height:931px;border-radius:64px;background:#050506;padding:18px;box-shadow:0 0 0 2px #2b2d33,0 60px 120px rgba(0,0,0,.6),0 0 160px rgba(255,75,58,.18)}
+#phone img{width:394px;height:853px;border-radius:48px;display:block}
+#txt{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff;font:500 46px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.005em;text-shadow:0 0 34px rgba(0,0,0,.75),0 0 12px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.5);white-space:pre-line}
+#logo{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#fff;font:800 150px/1 Unbounded,sans-serif;letter-spacing:.05em;text-shadow:0 0 60px rgba(255,75,58,.55),0 0 6px rgba(255,255,255,.6)}
+#end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;background:#000}
+#end b{font:800 84px/1 Unbounded,sans-serif;letter-spacing:.05em;color:#ff4b3a}
+#end span{font:500 40px/1.2 'Space Grotesk',sans-serif;color:#d9d6cf}
+#end small{font:500 30px/1.2 'Space Grotesk',sans-serif;color:#8d919b}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%);pointer-events:none}
+#grain{position:absolute;inset:0;width:1920px;height:1080px;opacity:.07;mix-blend-mode:overlay;image-rendering:pixelated}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style></head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="960" height="540"></canvas>
+  <canvas id="c2" width="1920" height="1080"></canvas>
+  <div id="ui"><div class="cam"><img class="blur"><img class="sharp"></div></div>
+  <div id="phone"><div class="body"><img></div></div>
+  <div id="logo">SUBFORGE</div>
+  <div id="txt"></div>
+</div>
+<div id="end"><b>SUBFORGE</b><span>Pocket bass designer for iPhone</span><small>joshuadelagarza.github.io/subforge</small></div>
+<div id="vig"></div>
+<canvas id="grain" width="480" height="270"></canvas>
+<div id="flash"></div>
+<script src="../engine.js"></script>
+<script src="../presets.js"></script>
+<script src="score.js"></script>
+<script>
+{
+const S = SCORE, T = S.T, FPS = 30;
+const C = { hot: [1, .29, .23], org: [1, .55, .12], yel: [1, .82, .35], cy: [.33, .78, 1], pk: [1, .42, .69], vi: [.52, .34, 1], lime: [.85, .91, .29], teal: [.18, .84, .72], red: [.45, .03, .02], deep: [.12, .02, .06] };
+let ENV = { bass: [], full: [] };
+const TBL = SF.buildTables();
+
+/* ---------------- timeline ---------------- */
+const SC = [], TX = [];
+const sc = (t0, t1, type, o = {}) => SC.push(Object.assign({ t0, t1, type }, o));
+const tx = (t0, t1, s) => TX.push({ t0, t1, s });
+// intro
+sc(0, T(2), 'orb', { c1: C.org, c2: C.cy, c3: C.hot, o0: [.62, -.32], o1: [.34, -.12], z0: 1.9, z1: 1.35, a0: 0, a1: .85, fadeIn: .5, dim: 1 });
+tx(.45, 1.35, 'this is the sound'); tx(1.42, 1.95, 'of'); tx(2.02, 3.3, 'going lower');
+// drop 1
+sc(T(2), T(3), 'molten', { c1: C.hot, c2: C.red, c3: C.cy, z0: 1.15, z1: 1.0, a0: .65, seed: 1, logo: 1, flash: 1 });
+sc(T(3), T(3, 8), 'molten', { c1: C.org, c2: C.red, c3: C.vi, z0: .7, z1: .62, a0: .55, seed: 7, cut: 1 });
+tx(T(3) + .08, T(3, 8) - .05, 'a bass synth');
+sc(T(3, 8), T(4), 'molten', { c1: C.hot, c2: C.deep, c3: C.cy, z0: .45, z1: .38, a0: .7, seed: 13, cut: 1 });
+tx(T(3, 8) + .05, T(4) - .05, 'that lives in your pocket');
+sc(T(4), T(5), 'terrain', { c1: C.pk, c2: C.vi, tab: 2, speed: .35, cut: 1 });
+tx(T(4) + .1, T(5) - .12, 'and talks back');
+sc(T(5), T(6), 'ui', { clip: 'filter', w: 2300, from: { x: -60, y: 40, rx: 22, ry: -16, rz: 2, s: 1 }, to: { x: 40, y: 10, rx: 12, ry: -6, rz: 1, s: 1.12 }, fx: '22%', fy: '72%', tint: C.pk, cut: 1 });
+sc(T(6), T(7), 'orb', { c1: C.cy, c2: C.vi, c3: C.pk, o0: [0, 0], o1: [0, 0], z0: 1.0, z1: 1.1, a0: .55, a1: .7, wob: 1, cut: 1 });
+tx(T(6) + .1, T(7) - .1, 'tap to switch the wobble');
+sc(T(7), T(8), 'ui', { clip: 'xy', w: 1500, from: { x: 0, y: -380, rx: 30, ry: 10, rz: -3, s: 1.25 }, to: { x: 0, y: -560, rx: 24, ry: 4, rz: -1, s: 1.35 }, fx: '50%', fy: '82%', tint: C.vi, cut: 1 });
+[['reese', C.cy, 'molten', 3], ['growl', C.hot, 'ripple', 5], ['yoi', C.pk, 'orb', 9], ['riddim', C.org, 'molten', 21]].forEach(([w, c, type, seed], i) => {
+  const a = T(8, i * 8), b = T(8, i * 8 + 8);
+  sc(a, b, type, { c1: c, c2: c.map(v => v * .25), c3: C.yel, z0: type === 'orb' ? .95 : .8, z1: type === 'orb' ? 1.05 : .7, a0: .8, a1: .9, seed, o0: [0, 0], o1: [0, 0], cut: 1 });
+  tx(a + .05, b - .06, w);
+});
+sc(T(10), T(11), 'ui', { clip: 'xy', f0: 0, w: 1700, from: { x: 0, y: 120, rx: 8, ry: -18, rz: 2, s: 1.15 }, to: { x: -30, y: 60, rx: 4, ry: -8, rz: 0, s: 1.28 }, fx: '50%', fy: '52%', tint: C.org, cut: 1 });
+sc(T(11), T(12), 'ripple', { c1: C.org, c2: C.hot, c3: C.yel, z0: 1, z1: .85, cut: 1 });
+tx(T(11) + .1, T(11, 8) + .05, 'drag to morph'); tx(T(11, 8) + .12, T(12) - .08, 'anything');
+sc(T(12), T(13), 'orb', { c1: C.hot, c2: C.org, c3: C.yel, o0: [0, 0], o1: [0, 0], z0: 1.15, z1: 1.3, a0: 1, a1: 1, cut: 1 });
+tx(T(12) + .1, T(13) - .12, '100 basses');
+sc(T(13), T(13, 8), 'molten', { c1: C.org, c2: C.hot, c3: C.vi, z0: .32, z1: .25, a0: .9, seed: 31, cut: 1 });
+tx(T(13) + .06, T(13, 8) - .05, 'one thumb');
+sc(T(13, 8), T(14), 'terrain', { c1: C.hot, c2: C.vi, tab: 3, speed: .9, fadeOut: 1, cut: 1 });
+// breakdown
+sc(T(14), T(16), 'terrain', { c1: C.cy, c2: C.vi, tab: 4, speed: .12, fadeIn: .6 });
+tx(T(14) + .3, T(15) - .1, 'built for dubstep'); tx(T(15) + .05, T(15, 9), 'riddim'); tx(T(15, 9) + .05, T(16) - .12, 'and everything heavier');
+sc(T(16), T(18), 'ui', { clip: 'osc', w: 2100, from: { x: 180, y: 260, rx: 18, ry: -22, rz: 3, s: 1 }, to: { x: -80, y: 180, rx: 10, ry: -10, rz: 1, s: 1.1 }, fx: '50%', fy: '22%', tint: C.hot, rate: .9 });
+sc(T(18), T(20), 'ui', { clip: 'mod', w: 1900, from: { x: -120, y: 700, rx: 26, ry: 14, rz: -2, s: 1 }, to: { x: 60, y: 560, rx: 16, ry: 6, rz: -1, s: 1.08 }, fx: '50%', fy: '22%', tint: C.lime, rate: .9 });
+sc(T(20), T(22), 'ui', { clip: 'presets', w: 1500, from: { x: 120, y: 220, rx: 14, ry: 24, rz: -2, s: 1.1 }, to: { x: -40, y: 120, rx: 8, ry: 12, rz: -1, s: 1.2 }, fx: '45%', fy: '38%', tint: C.pk, rate: .9 });
+sc(T(22), T(24), 'orb', { c1: C.hot, c2: C.cy, c3: C.org, o0: [-.35, .05], o1: [-.25, 0], z0: 1.0, z1: 1.12, a0: .45, a1: .8 });
+tx(T(22) + .3, T(23) - .1, 'warp it'); tx(T(23) + .05, T(23, 8) + .1, 'mutate it'); tx(T(23, 8) + .2, T(24) - .1, 'make it yours');
+sc(T(24), T(24, 8), 'ui', { clip: 'filter', f0: 40, w: 2600, from: { x: 0, y: 0, rx: 10, ry: 16, rz: -2, s: 1.2 }, to: { x: -100, y: 0, rx: 6, ry: 10, rz: -1, s: 1.3 }, fx: '50%', fy: '70%', tint: C.pk, cut: 1 });
+sc(T(24, 8), T(25), 'molten', { c1: C.hot, c2: C.red, c3: C.cy, z0: .6, z1: .45, a0: .8, seed: 41, cut: 1 });
+sc(T(25), T(25, 8), 'ui', { clip: 'xy', f0: 50, w: 1800, from: { x: 0, y: -300, rx: 30, ry: -10, rz: 2, s: 1.3 }, to: { x: 0, y: -380, rx: 22, ry: -4, rz: 1, s: 1.5 }, fx: '50%', fy: '60%', tint: C.hot, cut: 1 });
+sc(T(25, 8), T(26), 'ripple', { c1: C.yel, c2: C.hot, c3: C.org, z0: 1.3, z1: .5, whiteout: 1, cut: 1 });
+tx(T(25, 12) + .02, T(26) - .04, 'go');
+// drop 2
+sc(T(26), T(27), 'orb', { c1: C.org, c2: C.hot, c3: C.yel, o0: [0, 0], o1: [0, 0], z0: 1.6, z1: 1.25, a0: 1, a1: 1, flash: 1 });
+tx(T(26) + .12, T(27) - .12, 'go heavier');
+sc(T(27), T(28), 'ui', { clip: 'osc', f0: 20, w: 2300, from: { x: -200, y: 300, rx: 24, ry: 20, rz: -3, s: 1.1 }, to: { x: 150, y: 220, rx: 16, ry: 10, rz: -1, s: 1.25 }, fx: '50%', fy: '22%', tint: C.lime, rate: 1.6, cut: 1 });
+sc(T(28), T(29), 'molten', { c1: C.lime, c2: [.05, .2, .1], c3: C.vi, z0: .9, z1: .7, a0: .7, seed: 51, cut: 1 });
+tx(T(28) + .1, T(29) - .12, 'go weirder');
+sc(T(29), T(30), 'terrain', { c1: C.lime, c2: C.teal, tab: 8, speed: 1.4, cut: 1 });
+tx(T(29) + .1, T(30) - .12, 'go deeper');
+sc(T(30), T(31), 'ui', { clip: 'xy', f0: 10, w: 1600, from: { x: 0, y: 0, rx: 16, ry: 22, rz: -3, s: 1.1 }, to: { x: 0, y: 80, rx: 8, ry: 12, rz: -1, s: 1.25 }, fx: '50%', fy: '52%', tint: C.pk, rate: 1.4, cut: 1 });
+sc(T(31), T(32), 'orb', { c1: C.cy, c2: C.vi, c3: C.pk, o0: [.3, 0], o1: [.22, 0], z0: 1.2, z1: 1.35, a0: .9, a1: 1, cut: 1 });
+tx(T(31) + .1, T(32) - .1, 'forged for the low end');
+[['molten', C.hot, 61], ['ripple', C.cy, 63], ['ui', C.pk, 0], ['orb', C.org, 67]].forEach(([type, c, seed], i) => {
+  const a = T(32, i * 4), b = T(32, i * 4 + 4);
+  if (type === 'ui') sc(a, b, 'ui', { clip: 'filter', f0: 70, w: 2400, from: { x: 0, y: 0, rx: 14, ry: -14, rz: 2, s: 1.3 }, to: { x: 0, y: 0, rx: 10, ry: -10, rz: 1, s: 1.45 }, fx: '50%', fy: '70%', tint: c, cut: 1 });
+  else sc(a, b, type, { c1: c, c2: c.map(v => v * .3), c3: C.yel, z0: type === 'orb' ? 1.3 : .7, z1: type === 'orb' ? 1.45 : .55, a0: 1, a1: 1, seed, o0: [0, 0], o1: [0, 0], cut: 1 });
+});
+sc(T(33), T(34), 'phone', { cut: 1 });
+// final hit
+sc(T(34), 60.9, 'orb', { c1: C.org, c2: C.hot, c3: C.yel, o0: [0, 0], o1: [0, 0], z0: 1.9, z1: 1.45, a0: 1, a1: .6, logo: 1, flash: 2, fadeOut: .6 });
+sc(60.9, 62.1, 'end', {});
+
+const KICKS = S.hits.filter(h => h.k === 'kick').map(h => h.at);
+const IMPACTS = S.hits.filter(h => h.k === 'impact').map(h => h.at);
+const DROPS = [[T(2), T(13, 8)], [T(26), T(34)]];
+
+/* ---------------- WebGL ---------------- */
+const gl = document.getElementById('gl').getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+const HEAD = `precision highp float;
+uniform vec2 R;uniform float T,P,K,A,Z,SEED,DIM;uniform vec3 C1,C2,C3;uniform vec2 O;
+float h1(float n){return fract(sin(n)*43758.5453);}
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float n2(vec2 p){return n3(vec3(p,0.));}
+float fbm3(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n3(p);p=p*2.02+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+float fbm2(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p+vec2(3.1,1.7);a*=.5;}return s;}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+`;
+const FS = {
+  orb: HEAD + `void main(){
+ vec2 uv=(gl_FragCoord.xy-.5*R)/R.y; uv=(uv-O)/Z;
+ float rr=length(uv), ang=atan(uv.y,uv.x);
+ vec2 cs=vec2(cos(ang),sin(ang));
+ float rad=.42*(1.+.04*sin(ang*3.+T*.8+SEED)+.07*(n3(vec3(cs*1.3+SEED,T*.5))-.5)+.05*P+.03*K);
+ vec3 col=vec3(0.);
+ if(rr<rad){
+  float z=sqrt(max(rad*rad-rr*rr,0.)); vec3 nrm=normalize(vec3(uv,z));
+  vec3 q=nrm*2.; q.xz=rot(T*.18+SEED)*q.xz; q.xy=rot(T*.11)*q.xy;
+  float f=fbm3(q*1.4+SEED);
+  float cell=abs(fbm3(q*2.4+vec3(0.,0.,T*.15))-.5);
+  float crk=smoothstep(.03*A+.003,0.,cell)*A;
+  vec3 L=normalize(vec3(-.5,.6,.75));
+  float dif=max(dot(nrm,L),0.), fres=pow(1.-nrm.z,2.5);
+  float spec=pow(max(dot(reflect(-L,nrm),vec3(0.,0.,1.)),0.),28.);
+  col=C2*(.015+.22*dif*f*f)+C2*fres*1.25+spec*.5*mix(vec3(1.),C3,.4);
+  float sub=smoothstep(.2,0.,cell)*A;
+  col+=C1*sub*sub*.35;
+  col+=mix(C1,vec3(1.,.92,.7),crk*crk)*crk*(2.6+1.8*P+1.4*K);
+ }
+ float d=max(rr-rad,0.);
+ col+=C2*exp(-d*7.)*(.28+.45*P)+C1*exp(-d*26.)*(.15+.5*A*K);
+ gl_FragColor=vec4(col*DIM,1.);
+}`,
+  molten: HEAD + `void main(){
+ vec2 p=(gl_FragCoord.xy-.5*R)/R.y; p=(p-O)/Z*1.6;
+ float t=T*.22;
+ vec2 q=vec2(fbm2(p+SEED+t*.3),fbm2(p+vec2(5.2,1.3)-t*.2));
+ vec2 r=vec2(fbm2(p+3.2*q+vec2(1.7,9.2)+t*.7),fbm2(p+3.2*q+vec2(8.3,2.8)-t*.5));
+ float v=fbm2(p+3.*r)+(A-.5)*.25+P*.12+K*.08;
+ vec3 col=mix(vec3(0.),C2*.9,smoothstep(.12,.42,v));
+ col=mix(col,C1,smoothstep(.42,.68,v));
+ col=mix(col,vec3(1.,.88,.62),smoothstep(.66,.9,v));
+ col+=C3*smoothstep(.62,.95,q.y)*smoothstep(.5,.2,v)*1.1;
+ gl_FragColor=vec4(col*DIM,1.);
+}`,
+  ripple: HEAD + `void main(){
+ vec2 p=(gl_FragCoord.xy-.5*R)/R.y; p=(p-O)/Z;
+ float r=length(p), a=atan(p.y,p.x);
+ float w=(n3(vec3(cos(a)*1.5+SEED,sin(a)*1.5,T*.6))-.5)*.05;
+ float rings=sin((r+w)*46.-T*7.-K*6.);
+ float band=smoothstep(.75,1.,rings);
+ vec3 col=mix(C1,C2,smoothstep(.0,.7,r))*band*exp(-r*1.9)*(1.+P*1.2);
+ float sw=exp(-pow((r-(1.-K)*1.25)*12.,2.))*K;
+ col+=C1*sw*1.8+vec3(1.)*sw*.5+C3*exp(-r*7.)*(.35+P);
+ col+=vec3(1.)*smoothstep(.0,1.,A)*1.2;
+ gl_FragColor=vec4(col*DIM,1.);
+}`
+};
+const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+function mk(fs) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+  const u = {}; for (const n of ['R', 'T', 'P', 'K', 'A', 'Z', 'SEED', 'DIM', 'C1', 'C2', 'C3', 'O']) u[n] = gl.getUniformLocation(pr, n);
+  return { pr, u };
+}
+const PROG = {}; for (const k in FS) PROG[k] = mk(FS[k]);
+const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+function drawGL(type, U) {
+  const { pr, u } = PROG[type]; gl.useProgram(pr);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.viewport(0, 0, 960, 540);
+  gl.uniform2f(u.R, 960, 540);
+  for (const k of ['T', 'P', 'K', 'A', 'Z', 'SEED', 'DIM']) gl.uniform1f(u[k], U[k]);
+  gl.uniform3fv(u.C1, U.C1); gl.uniform3fv(u.C2, U.C2); gl.uniform3fv(u.C3, U.C3); gl.uniform2fv(u.O, U.O);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+/* ---------------- terrain (real SUBFORGE wavetables) ---------------- */
+const c2 = document.getElementById('c2'), g2 = c2.getContext('2d');
+const rgb = (c, a) => `rgba(${c.map(v => Math.round(Math.min(1, v) * 255)).join(',')},${a})`;
+function drawTerrain(s, lt, P, K, dim) {
+  const W = 1920, H = 1080, tab = TBL[s.tab], L = 30;
+  g2.globalCompositeOperation = 'source-over';
+  const bg = g2.createRadialGradient(W / 2, H * .62, 50, W / 2, H * .62, W * .7);
+  bg.addColorStop(0, rgb(s.c2.map(v => v * .22), 1)); bg.addColorStop(1, '#000');
+  g2.fillStyle = bg; g2.fillRect(0, 0, W, H);
+  g2.globalCompositeOperation = 'lighter'; g2.lineJoin = 'round';
+  for (let i = L - 1; i >= 0; i--) {
+    const d = i / (L - 1), pos = ((d * .9 + lt * s.speed * .25) % 1) * (SF.FR - 1), f0 = Math.min(SF.FR - 2, Math.floor(pos)), ff = pos - f0;
+    const sc = 1 - d * .62, cx = W / 2, by = H * .78 - d * H * .5, ww = W * 1.05 * sc, amp = H * .12 * sc * (1 + P * .6 + K * .4);
+    const col = s.c1.map((v, k) => v * (1 - d) + s.c2[k] * d), a = (1 - d * .75) * dim;
+    g2.beginPath();
+    for (let x = 0; x <= 260; x++) {
+      const j = Math.floor(((x / 260 * 2) % 1) * (SF.N - 1));
+      const o0 = (f0 * SF.LV) * SF.ST, o1 = ((f0 + 1) * SF.LV) * SF.ST, v = tab[o0 + j] + (tab[o1 + j] - tab[o0 + j]) * ff;
+      const px = cx - ww / 2 + x / 260 * ww, py = by - v * amp;
+      x ? g2.lineTo(px, py) : g2.moveTo(px, py);
+    }
+    g2.strokeStyle = rgb(col, .12 * a); g2.lineWidth = 14 * sc; g2.stroke();
+    g2.strokeStyle = rgb(col, .9 * a); g2.lineWidth = 2.6 * sc; g2.stroke();
+  }
+  g2.globalCompositeOperation = 'source-over';
+}
+
+/* ---------------- helpers ---------------- */
+const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+const lerp = (a, b, x) => a + (b - a) * x;
+const $ = s => document.querySelector(s);
+const uiEl = $('#ui'), cam = $('#ui .cam'), imB = $('#ui .blur'), imS = $('#ui .sharp'), phone = $('#phone'), phImg = $('#phone img');
+const txt = $('#txt'), logo = $('#logo'), flash = $('#flash'), end = $('#end'), stage = $('#stage');
+const grain = $('#grain').getContext('2d'), gimg = grain.createImageData(480, 270);
+const NFR = { filter: 105, xy: 105, phone: 60, osc: 105, mod: 105, presets: 105 };
+const pad = n => String(n).padStart(3, '0');
+function loadImg(img, src) { return new Promise(r => { if (img.getAttribute('src') === src) return r(); img.onload = () => r(); img.onerror = () => r(); img.src = src; }); }
+let rng = 1; const rnd = () => (rng = (rng * 16807) % 2147483647) / 2147483647;
+
+window.renderFrame = async function (t) {
+  const fi = Math.min(ENV.bass.length - 1, Math.round(t * FPS));
+  const P = ENV.bass[fi] || 0;
+  let lk = -9; for (const k of KICKS) { if (k <= t) lk = k; else break; }
+  const K = Math.exp(-(t - lk) / 0.13);
+  const s = SC.find(x => t >= x.t0 && t < x.t1) || SC[SC.length - 1];
+  const lt = t - s.t0, dur = s.t1 - s.t0, u = Math.min(1, lt / dur);
+  let dim = 1;
+  if (s.fadeIn) dim *= Math.min(1, lt / s.fadeIn);
+  if (s.fadeOut) dim *= Math.min(1, (s.t1 - t) / (s.fadeOut === 1 ? dur * .9 : s.fadeOut));
+  const isGL = s.type === 'orb' || s.type === 'molten' || s.type === 'ripple';
+  $('#gl').style.display = isGL ? 'block' : 'none';
+  c2.style.display = s.type === 'terrain' ? 'block' : 'none';
+  uiEl.style.display = s.type === 'ui' ? 'block' : 'none';
+  phone.style.display = s.type === 'phone' ? 'block' : 'none';
+  end.style.display = s.type === 'end' ? 'flex' : 'none';
+  if (isGL) {
+    const o0 = s.o0 || [0, 0], o1 = s.o1 || o0, e = ease(u);
+    let A = lerp(s.a0 ?? .7, s.a1 ?? s.a0 ?? .7, u);
+    if (s.type === 'ripple') A = s.whiteout ? Math.pow(u, 3) : 0;
+    let Tt = t * (s.type === 'molten' ? 1 : 1) + (s.seed || 0);
+    if (s.wob) A += P * .3;
+    drawGL(s.type, { T: Tt, P, K, A, Z: lerp(s.z0 ?? 1, s.z1 ?? s.z0 ?? 1, e), SEED: s.seed || 0, DIM: dim * (s.dim ? (.25 + .75 * u) : 1), C1: s.c1, C2: s.c2, C3: s.c3 || C.yel, O: [lerp(o0[0], o1[0], e), lerp(o0[1], o1[1], e)] });
+  } else if (s.type === 'terrain') drawTerrain(s, lt, P, K, dim);
+  else if (s.type === 'ui') {
+    const fr = Math.min(NFR[s.clip] - 1, Math.floor((s.f0 || 0) + lt * FPS * (s.rate || 1)));
+    const src = `build/ui/${s.clip}/${pad(fr)}.jpg`;
+    await Promise.all([loadImg(imB, src), loadImg(imS, src)]);
+    const w = s.w, h = w * imS.naturalHeight / imS.naturalWidth, e = ease(u), a = s.from, b = s.to;
+    for (const im of [imB, imS]) { im.style.width = w + 'px'; im.style.height = h + 'px'; }
+    cam.style.width = w + 'px'; cam.style.height = h + 'px';
+    cam.style.transform = `translate(-50%,-50%) translate(${lerp(a.x, b.x, e)}px,${lerp(a.y, b.y, e)}px) rotateX(${lerp(a.rx, b.rx, e)}deg) rotateY(${lerp(a.ry, b.ry, e)}deg) rotateZ(${lerp(a.rz, b.rz, e)}deg) scale(${lerp(a.s, b.s, e)})`;
+    imS.style.setProperty('--fx', s.fx); imS.style.setProperty('--fy', s.fy);
+    const tn = s.tint || C.hot;
+    uiEl.style.background = `radial-gradient(ellipse 80% 70% at 50% 45%, ${rgb(tn.map(v => v * .28), 1)}, #050506 75%)`;
+  } else if (s.type === 'phone') {
+    const fr = Math.floor(lt * FPS) % NFR.phone;
+    await loadImg(phImg, `build/ui/phone/${pad(fr)}.jpg`);
+    const e = ease(u);
+    stage.style.background = `radial-gradient(ellipse 70% 80% at 50% 50%, #5a0d08 0%, #1a0403 55%, #000 100%)`;
+    phone.style.transform = `translate(-50%,-50%) perspective(1800px) rotateY(${lerp(-16, 10, e)}deg) rotateX(${lerp(6, 2, e)}deg) scale(${lerp(1.0, 1.1, e)})`;
+  }
+  if (s.type !== 'phone') stage.style.background = '#000';
+  // logo
+  const showLogo = s.logo && lt < (s.type === 'orb' && s.flash === 2 ? 2.4 : dur);
+  logo.style.display = showLogo ? 'flex' : 'none';
+  if (showLogo) { const lu = Math.min(1, lt / 0.6); logo.style.transform = `scale(${1.18 - .18 * ease(lu)})`; logo.style.opacity = Math.min(1, lt / 0.05) * (s.fadeOut ? Math.min(1, (s.t1 - t) / .5) : 1); }
+  // text
+  const cue = TX.find(c => t >= c.t0 && t < c.t1);
+  if (cue && !showLogo) {
+    const a = t - cue.t0, b = cue.t1 - t, inn = Math.min(1, a / .12), out = Math.min(1, b / .08);
+    txt.textContent = cue.s; txt.style.opacity = Math.min(inn, out);
+    txt.style.filter = `blur(${(1 - inn) * 8}px)`; txt.style.transform = `translateY(calc(-50% + ${(1 - inn) * 8}px))`;
+  } else txt.style.opacity = 0;
+  // flash on impacts and on cuts during drops
+  let fl = 0;
+  for (const i of IMPACTS) if (t >= i && t < i + .5) fl = Math.max(fl, Math.exp(-(t - i) / .12));
+  const inDrop = DROPS.some(([a, b]) => t >= a && t < b);
+  if (s.cut && inDrop && lt < .1) fl = Math.max(fl, .18 * (1 - lt / .1));
+  if (s.whiteout) fl = Math.max(fl, Math.pow(u, 4) * .9);
+  flash.style.opacity = fl;
+  // camera shake on kicks during drops
+  if (inDrop && K > .05) { rng = Math.floor(lk * 1000) + 7; const ang = rnd() * 6.28, m = K * 7; stage.style.transform = `translate(${Math.cos(ang) * m}px,${Math.sin(ang) * m}px) scale(${1 + K * .012})`; }
+  else stage.style.transform = '';
+  // film grain
+  rng = fi * 7919 + 1; const d = gimg.data;
+  for (let i = 0; i < d.length; i += 4) { const v = rnd() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  grain.putImageData(gimg, 0, 0);
+  await document.fonts.ready;
+  return s.type;
+};
+window.ready = (async () => { ENV = await (await fetch('build/env.json')).json(); await document.fonts.ready; return SC.length; })();
+}
+</script>
+</body></html>

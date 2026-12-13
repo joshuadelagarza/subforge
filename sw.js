@@ -1,6 +1,6 @@
 // Offline cache: the app works without signal after the first visit.
 // Bump VERSION whenever the app files change so phones pick up the update.
-const VERSION = 'subforge-v1';
+const VERSION = 'subforge-v2';
 const FILES = ['./', 'index.html', 'app.js', 'engine.js', 'presets.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

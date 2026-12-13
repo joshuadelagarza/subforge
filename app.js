@@ -65,12 +65,12 @@ const store = {
 let USER = store.get('user', []), FAV = new Set(store.get('fav', []));
 let ALL = FACTORY.concat(USER);
 let P = SF.defaults(), cur = 0, dirty = false, macros = [0.5, 0.5, 0.5, 0.5];
-let bpm = 140, key = 5, oct = 1, riffIdx = 0, beatOn = true, riffOn = true, hold = false;
+let bpm = 140, key = 5, oct = 2, riffIdx = 0, beatOn = true, riffOn = true, hold = false;
 const hist = [];
 const saved = store.get('state', null);
 if (saved && saved.P) {
   Object.assign(P, saved.P); cur = Math.min(saved.cur | 0, ALL.length - 1); dirty = !!saved.dirty;
-  macros = saved.mac || macros; bpm = saved.bpm || 140; key = saved.key ?? 5; oct = saved.oct ?? 1;
+  macros = saved.mac || macros; bpm = saved.bpm || 140; key = saved.key ?? 5; oct = saved.oct ?? 2;
   riffIdx = saved.riff | 0; beatOn = saved.beat ?? true; riffOn = saved.riffOn ?? true;
 } else Object.assign(P, FACTORY[0].p);
 let saveT = 0;
@@ -347,10 +347,10 @@ function drawWT(x) {
   const ww = w * 0.7, amp = h * 0.2, by = h * 0.66, dx = w * 0.26 / 15, dy = h * 0.38 / 15;
   const line = (frame, f0, f1, ff) => {
     g.beginPath();
-    for (let i = 0; i <= 96; i++) {
-      const j = Math.floor(i / 96 * (SF.N - 1));
+    for (let i = 0; i <= 220; i++) {
+      const j = Math.floor(i / 220 * (SF.N - 1));
       const a = T[(f0 * SF.LV) * SF.ST + j], b = T[(f1 * SF.LV) * SF.ST + j], v = a + (b - a) * ff;
-      const px = w * 0.04 + frame * dx + i / 96 * ww, py = by - frame * dy - v * amp;
+      const px = w * 0.04 + frame * dx + i / 220 * ww, py = by - frame * dy - v * amp;
       i ? g.lineTo(px, py) : g.moveTo(px, py);
     }
     g.stroke();
@@ -589,6 +589,10 @@ $('#undo').onclick = () => {
 };
 let toastT = 0;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1400); }
+
+/* ---------- automation hook (used to film the promo; harmless otherwise) ---------- */
+window.SFAPP = { setP, setMacro, loadPreset, noteOn, noteOff,
+  xy(x, y) { setMacro(0, x); setMacro(1, y); trail.push({ x, y: 1 - y, t: performance.now() }); if (trail.length > 40) trail.shift(); $('#xy .hint').style.opacity = 0; }, names: () => ALL.map(p => p.n), get P() { return P; } };
 
 /* ---------- start ---------- */
 buildKb(); refreshAll();

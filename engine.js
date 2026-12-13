@@ -187,19 +187,22 @@ class Engine {
       if (a && b) this.mods.push([a, b, p['m' + s + 'a']]);
     }
   }
+  // Any message with a future `at` time (seconds, audio clock) is queued and applied
+  // sample-accurately to within one 32-sample block. 'batch' queues a whole list at once.
   msg(d) {
+    if (d.t === 'batch') { for (const e of d.list) this.ev.push(e); this.ev.sort((a, b) => a.at - b.at); return; }
+    if (d.at && d.t !== 'clear' && d.t !== 'panic') { this.ev.push(d); this.ev.sort((a, b) => a.at - b.at); return; }
     switch (d.t) {
       case 'p': Object.assign(this.p, d.p); this.buildMods(); if (!this.p.mono) this.stack.length = 0; break;
       case 'm': this.mt[d.i] = d.v; break;
       case 'bpm': this.bpm = d.v; break;
-      case 'on': case 'off':
-        if (d.at) { this.ev.push(d); this.ev.sort((a, b) => a.at - b.at); } else this.exec(d);
-        break;
+      case 'on': this.on(d.n, d.v); break;
+      case 'off': this.off(d.n); break;
       case 'clear': this.ev.length = 0; break;
       case 'panic': this.ev.length = 0; this.stack.length = 0; for (const v of this.v) { v.gate = false; if (v.st[0]) v.st[0] = 4; if (v.st[1]) v.st[1] = 4; } break;
     }
   }
-  exec(d) { if (d.t === 'on') this.on(d.n, d.v); else this.off(d.n); }
+  exec(d) { const o = Object.assign({}, d); o.at = 0; this.msg(o); }
   trig(v) { v.st[0] = 1; v.st[1] = 1; v.lv[1] = 0; if (this.p.l1Rtg) { this.l1 = 0; this.l1s = Math.random(); } }
   on(n, vel) {
     const p = this.p;
@@ -445,9 +448,12 @@ class Engine {
 const SF = { PDEF, TABLES, DIVB, N, LV, FR, ST, defaults, buildTables, Engine };
 if (typeof registerProcessor === 'function') {
   class P extends AudioWorkletProcessor {
-    constructor() {
+    constructor(opts) {
       super();
       this.e = new Engine(sampleRate);
+      const po = opts && opts.processorOptions;
+      if (po && po.params) this.e.msg({ t: 'p', p: po.params });
+      if (po && po.events) this.e.msg({ t: 'batch', list: po.events });
       this.port.onmessage = e => this.e.msg(e.data);
       this.port.postMessage({ t: 'ready' });
     }
